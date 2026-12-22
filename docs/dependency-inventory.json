@@ -429,6 +429,13 @@
     },
     {
       "dev": true,
+      "integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
+      "license_metadata": "MPL-2.0",
+      "package": "node_modules/axe-core",
+      "version": "4.14.1"
+    },
+    {
+      "dev": true,
       "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
       "license_metadata": "MIT",
       "package": "node_modules/csstype",
@@ -681,10 +688,12 @@
       "version": "0.168.4"
     },
     {
-      "license_files": [],
-      "license_metadata": null,
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_metadata": "FOLIOGRAPH",
       "name": "foliograph",
-      "version": "0.2.0rc2"
+      "version": "0.2.0rc3"
     },
     {
       "license_files": [
@@ -876,6 +885,6 @@
     }
   ],
   "scope": "Installed wheel environment and entire npm lock including optional platforms. Review metadata and actual license files before redistribution.",
-  "sha256": "76380e7a82f1abcfdfe604e4d0d5c83124962ac8919ea17f2305347849debe77",
-  "wheel": "foliograph-0.2.0rc2-py3-none-any.whl"
+  "sha256": "6f963bd1c0e439d7adb6c4e980f76b2964254f174b5d27b8ac78089cb937fffa",
+  "wheel": "foliograph-0.2.0rc3-py3-none-any.whl"
 }

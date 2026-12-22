@@ -1,6 +1,6 @@
 # Foliograph implementation status
 
-The current release candidate is 0.2.0rc2. See [the updated release ledger](RELEASE.md) for current commands, results and remaining work. The initial MVP record below is retained for comparison.
+The current release candidate is 0.2.0rc3. See [the updated release ledger](RELEASE.md) for current commands, results and remaining work. The initial MVP record below is retained for comparison.
 
 Development MVP, Windows, 22 December 2026. Started with an empty folder outside Git. The ten-phase production plan remains open. The current build implements a cross-section of the roadmap without asserting completion of any production release gate.
 

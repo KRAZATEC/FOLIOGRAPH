@@ -5,7 +5,7 @@
 **Trace a 3D asset from its first shape to its final material.**
 
 [![Checks](https://github.com/KRAZATEC/FOLIOGRAPH/actions/workflows/checks.yml/badge.svg)](https://github.com/KRAZATEC/FOLIOGRAPH/actions/workflows/checks.yml)
-[![Release candidate](https://img.shields.io/badge/0.2.0rc2-local%20studio-64dfc4?style=flat-square&labelColor=171b22)](docs/RELEASE.md)
+[![Release candidate](https://img.shields.io/badge/0.2.0rc3-local%20studio-64dfc4?style=flat-square&labelColor=171b22)](docs/RELEASE.md)
 [![Python](https://img.shields.io/badge/Python-3.12%E2%80%933.14-bba3ff?style=flat-square&labelColor=171b22)](pyproject.toml)
 
 [**Rotate the model ↗**](docs/gallery/iris-knot.stl)　·　[**Explore the evidence**](#the-iris-knot)　·　[**Run locally**](#run-locally)　·　[**Read the guide**](docs/GUIDE.md)
@@ -118,6 +118,19 @@ uv run foliograph studio
 
 ## Check the results
 
+[Release ledger](docs/RELEASE.md) · [Security review scope](SECURITY.md) · [Workstation acceptance](docs/ACCEPTANCE.md)
+
+<details>
+<summary><strong>Extended RC3 study</strong> · 375 queries and 1,000 signed versions</summary>
+
+The correct source ranked first 362 times and appeared in the top three for all 375 queries. The old distance cutoff missed 113 sources. Treat distances as a way to rank comparisons only.
+
+The studio loads 48 versions at a time. Choose **Load older versions** to extend the searchable set. **Check declared impact** scans the signed graph on demand. With focus on the 3D canvas, use the arrows to orbit, plus and minus to zoom and Home to reset.
+
+[Explore the results](docs/extended-study.json) · [Reproduce the workload](scripts/extended_study.py)
+
+</details>
+
 <details>
 <summary><strong>Mesh search</strong> · 32 held-out queries across eight procedural families</summary>
 
@@ -142,7 +155,7 @@ uv run python scripts/crash_smoke.py
 uv run foliograph research
 ```
 
-The local RC2 runs passed 55 tests on Windows and 55 on Ubuntu under WSL. The Windows 100-claim run included a 50 MiB artifact and took 1.61 seconds to verify. Hardware, scope and limitations are in the [release ledger](docs/RELEASE.md).
+RC3 runs 60 tests plus installed wheel and restore checks on Windows, Ubuntu and macOS. Edge and WebKit exercise keyboard navigation, accessibility and evidence exchange. The earlier RC2 Windows 100-claim run included a 50 MiB artifact and took 1.61 seconds to verify. Hardware, scope and limitations are in the [release ledger](docs/RELEASE.md).
 
 [Raster trials](docs/rc2-raster.json) · [Workflow runs](https://github.com/KRAZATEC/FOLIOGRAPH/actions) · [API schema](docs/openapi.json)
 

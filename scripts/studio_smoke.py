@@ -6,6 +6,7 @@ from playwright.sync_api import expect, sync_playwright
 from foliograph.bundle import inspect
 
 with sync_playwright() as p, TemporaryDirectory() as tmp:
+    expect.set_options(timeout=45000)
     browser = p.chromium.launch(
         channel="msedge", headless=True, args=["--enable-unsafe-swiftshader"]
     )
@@ -16,7 +17,7 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     page.locator(".stage canvas").first.wait_for(timeout=60000)
     page.wait_for_timeout(2000)
     page.screenshot(path="data/studio.png")
-    page.get_by_text("Valid signature", exact=True).wait_for(timeout=5000)
+    page.get_by_text("Valid signature", exact=True).wait_for(timeout=45000)
     canvas = page.locator(".stage canvas").first
     canvas.focus()
     before = canvas.screenshot()

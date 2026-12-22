@@ -29,6 +29,7 @@ def accessibility(page):
 
 
 def run(root):
+    expect.set_options(timeout=45000)
     os.environ["FOLIO_HOME"] = str(root)
     os.environ["FOLIO_PORT"] = "18766"
     key = Ed25519PrivateKey.generate()

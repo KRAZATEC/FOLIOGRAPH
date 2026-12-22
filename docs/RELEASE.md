@@ -1,4 +1,26 @@
-# Foliograph 0.2.0rc2 · Local release ledger
+# Foliograph 0.2.0rc3
+
+**Private workstation release candidate. Production approval is pending.** The project is [proprietary](../LICENSE). The Windows artifact is `dist/foliograph-0.2.0rc3-py3-none-any.whl` with SHA-256 `6f963bd1c0e439d7adb6c4e980f76b2964254f174b5d27b8ac78089cb937fffa`. The [runtime inventory](dependency-inventory.json) and [API contract](openapi.json) were generated from the installed package.
+
+## Verified changes
+
+* [Hosted run](https://github.com/KRAZATEC/FOLIOGRAPH/actions/runs/51089828683) passed on Windows, macOS and Ubuntu. The suite includes 60 Python tests, TypeScript build, wheel installation and backup restore. Edge on Windows and WebKit on macOS ran the isolated browser flow. The automated axe checks cover the seeded raster workspace and the import dialog. They cannot establish full WCAG conformance.
+* Native dialogs handle keyboard focus and Escape. The canvas accepts keyboard orbit, zoom and reset. Offscreen thumbnails wait for visibility. The graph displays a window of up to 60 connected loaded versions and identifies unresolved or offscreen parent references. Search covers loaded pages. Candidate results disclose truncation.
+* The [expanded evaluation](extended-study.json) uses three seeds, 25 synthetic sources in five shape families, and five transformations. Across 375 queries the correct source ranked first 362 times (96.5 percent) and within three for all 375. A fixed cutoff from the earlier study missed 113 matches and admitted an unrelated candidate on 31 queries. Distances remain exploratory. Multiple trials reuse the same shapes. The study cannot establish accuracy on independently collected production assets.
+* The same script generated 40 histories of 25 signed versions each. All 1,000 versions loaded exactly once over 21 pages. Windows page reads took 324 to 769 ms including signature checks. A full declared impact scan took 6.93 seconds. It now runs on explicit request. Graph scans remain bounded at 4,096 versions. This workload measures sequential local reads, excluding browser rendering and concurrent users.
+* The terminal C2PA preflight checks key correspondence, validity dates and offline trust on PNG and JPEG samples. Tests use temporary certificates. HTTP validation redacts submitted values, and mesh comparison uses process-separated decoding. See the [security findings](../SECURITY.md) for the open dependency advisory.
+
+## Outstanding evidence
+
+The [acceptance procedure](ACCEPTANCE.md) covers physical macOS and manual accessibility testing, verification of an authorized production signer and independent security assessment. None of those external results was supplied. Retain the private single-user deployment boundary. More extensive workloads, external mesh collections and full Blender dependency capture remain limitations.
+
+---
+
+## Historical RC2 ledger
+
+The following results and limitations refer to the earlier build.
+
+### Foliograph 0.2.0rc2 · Local release ledger
 
 This candidate targets a private workstation with a single trusted operator. Public distribution and production sign-off remain open. The [operator guide](OPERATIONS.md) covers recovery, key rotation and scoped trust.
 

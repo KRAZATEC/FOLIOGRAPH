@@ -1,6 +1,6 @@
 # Foliograph
 
-Local creative asset provenance studio, version 0.2.0rc2. Use trusted files on a single-user computer. See [release checks](RELEASE.md) for measured results and open production gates.
+Local creative asset provenance studio, version 0.2.0rc3. Use trusted files on a single-user computer. See [release checks](RELEASE.md) for measured results and open production gates.
 
 ## Launch
 
