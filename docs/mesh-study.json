@@ -1,0 +1,467 @@
+{
+  "profile": "surface-quadrature-v1",
+  "calibration": "Maximum matching distance on families 0\u20135, seed 7",
+  "threshold": 0.058832,
+  "test": "Procedural torus variants, families 6\u201313, seed 67",
+  "queries": 32,
+  "precision_at_1": 1.0,
+  "recall_at_1": 1.0,
+  "recall_at_3": 1.0,
+  "false_candidate_query_rate": 0.28125,
+  "miss_rate": 0.0,
+  "elapsed_ms": 582.36,
+  "candidate_only": true,
+  "limits": "One relevant candidate per query. Symmetric shapes and reflections may coincide. No inference of ancestry.",
+  "validation": [
+    {
+      "family": 0,
+      "case": "reindex",
+      "top": 0,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.048334
+    },
+    {
+      "family": 0,
+      "case": "rigid_scale",
+      "top": 0,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.048334
+    },
+    {
+      "family": 0,
+      "case": "lower_resolution",
+      "top": 0,
+      "rank": 1,
+      "distance": 0.058832,
+      "nearest_other": 0.091233
+    },
+    {
+      "family": 0,
+      "case": "perturbation",
+      "top": 0,
+      "rank": 1,
+      "distance": 0.024155,
+      "nearest_other": 0.053007
+    },
+    {
+      "family": 1,
+      "case": "reindex",
+      "top": 1,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.046601
+    },
+    {
+      "family": 1,
+      "case": "rigid_scale",
+      "top": 1,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.046601
+    },
+    {
+      "family": 1,
+      "case": "lower_resolution",
+      "top": 1,
+      "rank": 1,
+      "distance": 0.050696,
+      "nearest_other": 0.071497
+    },
+    {
+      "family": 1,
+      "case": "perturbation",
+      "top": 1,
+      "rank": 1,
+      "distance": 0.024422,
+      "nearest_other": 0.04287
+    },
+    {
+      "family": 2,
+      "case": "reindex",
+      "top": 2,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.046138
+    },
+    {
+      "family": 2,
+      "case": "rigid_scale",
+      "top": 2,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.046138
+    },
+    {
+      "family": 2,
+      "case": "lower_resolution",
+      "top": 2,
+      "rank": 1,
+      "distance": 0.036822,
+      "nearest_other": 0.05791
+    },
+    {
+      "family": 2,
+      "case": "perturbation",
+      "top": 2,
+      "rank": 1,
+      "distance": 0.015068,
+      "nearest_other": 0.048036
+    },
+    {
+      "family": 3,
+      "case": "reindex",
+      "top": 3,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.046138
+    },
+    {
+      "family": 3,
+      "case": "rigid_scale",
+      "top": 3,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.046138
+    },
+    {
+      "family": 3,
+      "case": "lower_resolution",
+      "top": 3,
+      "rank": 1,
+      "distance": 0.035027,
+      "nearest_other": 0.055842
+    },
+    {
+      "family": 3,
+      "case": "perturbation",
+      "top": 3,
+      "rank": 1,
+      "distance": 0.023134,
+      "nearest_other": 0.03954
+    },
+    {
+      "family": 4,
+      "case": "reindex",
+      "top": 4,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.050597
+    },
+    {
+      "family": 4,
+      "case": "rigid_scale",
+      "top": 4,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.050597
+    },
+    {
+      "family": 4,
+      "case": "lower_resolution",
+      "top": 4,
+      "rank": 1,
+      "distance": 0.025901,
+      "nearest_other": 0.049415
+    },
+    {
+      "family": 4,
+      "case": "perturbation",
+      "top": 4,
+      "rank": 1,
+      "distance": 0.013342,
+      "nearest_other": 0.050577
+    },
+    {
+      "family": 5,
+      "case": "reindex",
+      "top": 5,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.060223
+    },
+    {
+      "family": 5,
+      "case": "rigid_scale",
+      "top": 5,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.060223
+    },
+    {
+      "family": 5,
+      "case": "lower_resolution",
+      "top": 5,
+      "rank": 1,
+      "distance": 0.027198,
+      "nearest_other": 0.062733
+    },
+    {
+      "family": 5,
+      "case": "perturbation",
+      "top": 5,
+      "rank": 1,
+      "distance": 0.016858,
+      "nearest_other": 0.057671
+    }
+  ],
+  "held_out": [
+    {
+      "family": 6,
+      "case": "reindex",
+      "top": 6,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.064681
+    },
+    {
+      "family": 6,
+      "case": "rigid_scale",
+      "top": 6,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.064681
+    },
+    {
+      "family": 6,
+      "case": "lower_resolution",
+      "top": 6,
+      "rank": 1,
+      "distance": 0.033119,
+      "nearest_other": 0.075941
+    },
+    {
+      "family": 6,
+      "case": "perturbation",
+      "top": 6,
+      "rank": 1,
+      "distance": 0.021201,
+      "nearest_other": 0.055188
+    },
+    {
+      "family": 7,
+      "case": "reindex",
+      "top": 7,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.057439
+    },
+    {
+      "family": 7,
+      "case": "rigid_scale",
+      "top": 7,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.057439
+    },
+    {
+      "family": 7,
+      "case": "lower_resolution",
+      "top": 7,
+      "rank": 1,
+      "distance": 0.02263,
+      "nearest_other": 0.068523
+    },
+    {
+      "family": 7,
+      "case": "perturbation",
+      "top": 7,
+      "rank": 1,
+      "distance": 0.0138,
+      "nearest_other": 0.05148
+    },
+    {
+      "family": 8,
+      "case": "reindex",
+      "top": 8,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.057439
+    },
+    {
+      "family": 8,
+      "case": "rigid_scale",
+      "top": 8,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.057439
+    },
+    {
+      "family": 8,
+      "case": "lower_resolution",
+      "top": 8,
+      "rank": 1,
+      "distance": 0.030578,
+      "nearest_other": 0.067814
+    },
+    {
+      "family": 8,
+      "case": "perturbation",
+      "top": 8,
+      "rank": 1,
+      "distance": 0.013729,
+      "nearest_other": 0.055739
+    },
+    {
+      "family": 9,
+      "case": "reindex",
+      "top": 9,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.059061
+    },
+    {
+      "family": 9,
+      "case": "rigid_scale",
+      "top": 9,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.059061
+    },
+    {
+      "family": 9,
+      "case": "lower_resolution",
+      "top": 9,
+      "rank": 1,
+      "distance": 0.033094,
+      "nearest_other": 0.070545
+    },
+    {
+      "family": 9,
+      "case": "perturbation",
+      "top": 9,
+      "rank": 1,
+      "distance": 0.016666,
+      "nearest_other": 0.058275
+    },
+    {
+      "family": 10,
+      "case": "reindex",
+      "top": 10,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.061238
+    },
+    {
+      "family": 10,
+      "case": "rigid_scale",
+      "top": 10,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.061238
+    },
+    {
+      "family": 10,
+      "case": "lower_resolution",
+      "top": 10,
+      "rank": 1,
+      "distance": 0.036488,
+      "nearest_other": 0.077026
+    },
+    {
+      "family": 10,
+      "case": "perturbation",
+      "top": 10,
+      "rank": 1,
+      "distance": 0.016493,
+      "nearest_other": 0.056907
+    },
+    {
+      "family": 11,
+      "case": "reindex",
+      "top": 11,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.080354
+    },
+    {
+      "family": 11,
+      "case": "rigid_scale",
+      "top": 11,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.080354
+    },
+    {
+      "family": 11,
+      "case": "lower_resolution",
+      "top": 11,
+      "rank": 1,
+      "distance": 0.033918,
+      "nearest_other": 0.089478
+    },
+    {
+      "family": 11,
+      "case": "perturbation",
+      "top": 11,
+      "rank": 1,
+      "distance": 0.020723,
+      "nearest_other": 0.079162
+    },
+    {
+      "family": 12,
+      "case": "reindex",
+      "top": 12,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.073223
+    },
+    {
+      "family": 12,
+      "case": "rigid_scale",
+      "top": 12,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.073223
+    },
+    {
+      "family": 12,
+      "case": "lower_resolution",
+      "top": 12,
+      "rank": 1,
+      "distance": 0.024062,
+      "nearest_other": 0.072946
+    },
+    {
+      "family": 12,
+      "case": "perturbation",
+      "top": 12,
+      "rank": 1,
+      "distance": 0.015666,
+      "nearest_other": 0.064503
+    },
+    {
+      "family": 13,
+      "case": "reindex",
+      "top": 13,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.073223
+    },
+    {
+      "family": 13,
+      "case": "rigid_scale",
+      "top": 13,
+      "rank": 1,
+      "distance": 0.0,
+      "nearest_other": 0.073223
+    },
+    {
+      "family": 13,
+      "case": "lower_resolution",
+      "top": 13,
+      "rank": 1,
+      "distance": 0.030445,
+      "nearest_other": 0.07541
+    },
+    {
+      "family": 13,
+      "case": "perturbation",
+      "top": 13,
+      "rank": 1,
+      "distance": 0.017016,
+      "nearest_other": 0.073465
+    }
+  ]
+}

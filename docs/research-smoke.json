@@ -1,0 +1,214 @@
+{
+  "profile": "raster-smoke-v1",
+  "python": "3.12.12",
+  "platform": "Windows",
+  "runs": [
+    {
+      "seed": 17,
+      "input_digests": [
+        "sha256:5dd2e40403c3c7af0e02be4588666f0d2898e9ccea748c116640e8bd30727b14",
+        "sha256:ca05aef9f79a644785eca698804f0832f2e956a29852d1ce823a1fffaacf8a2d",
+        "sha256:4750e75fc231a548bc4f83105db7a8dcfb0becc56ab6635e5a52918e6efe05d7",
+        "sha256:2b24354db21568367ac2e7f7fe9e2fa8574f9e113dfe9390c6cdb0162217ea1c",
+        "sha256:c63115384cabb5ae3f24e522c930bb812b42faf0eb9a27bfa117bbf40ba4b71d",
+        "sha256:0e55452b000ee838f5b63960ae8a5da10681482ab8945bc2467055548511d4e5",
+        "sha256:f2a81dc5e2e9329591f29825f729c829e6f0ed01680b412348c982171a592717",
+        "sha256:dcc92b2061a8ecf6101a0e566d71f01150d2483157830eb1ac0736f6fbc576b0"
+      ],
+      "pairs": 8,
+      "hits_at_1": 8,
+      "precision_at_1": 1.0,
+      "recall_at_1": 1.0,
+      "false_candidate_rate": 0.0,
+      "captured_steps": 16,
+      "scripted_steps": 16,
+      "capture_and_fixture_ms": 899.107,
+      "verify_ms": 55.034,
+      "storage_bytes": 583550,
+      "cases": [
+        {
+          "case": "unchanged",
+          "changed_bytes": false,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": false,
+          "B2_signed_bytes": "MATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "rename",
+          "changed_bytes": false,
+          "B0_name_time_flag": true,
+          "B1_hash_flag": false,
+          "B2_signed_bytes": "MATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "metadata",
+          "changed_bytes": true,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": true,
+          "B2_signed_bytes": "MISMATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "pixel",
+          "changed_bytes": true,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": true,
+          "B2_signed_bytes": "MISMATCH",
+          "B3_changed_fields": [
+            "pixels"
+          ]
+        },
+        {
+          "case": "missing",
+          "changed_bytes": null,
+          "B0_name_time_flag": null,
+          "B1_hash_flag": null,
+          "B2_signed_bytes": "MISSING",
+          "B3_changed_fields": null
+        }
+      ]
+    },
+    {
+      "seed": 31,
+      "input_digests": [
+        "sha256:d3b67fe5b1ee32b97ea39869b132599bb88de7fbc0f1167cab3bc2c8881c5acc",
+        "sha256:664ae99ebcf48c2c7c52bb0ac760861752d2002bcd51ccd79ea8363eb7db9414",
+        "sha256:2345a61b1a1e0044524550737ed7c8fbe6d4fdaea549b847ca84120ca5e8764b",
+        "sha256:7f402f297aad8039ae661013085d23d6f7d9cd689c60e91d3c7c788e9728db5c",
+        "sha256:72118858191074f0fd87fcd83c71e43274eef579119af269e3a8993e51203524",
+        "sha256:0d07632d17bbd97e7898ad86dd26bfc5c50fac1d0a8fc72785894e0813e49214",
+        "sha256:a766f0bea9da8273e916ffbf6f573566fa2b7f57fd5b44d423fcf02f24db7c80",
+        "sha256:03b024e49e2ea392245340a4654b3b4cfd62da8f4da79b05f7bbcdc47f4b69f9"
+      ],
+      "pairs": 8,
+      "hits_at_1": 8,
+      "precision_at_1": 1.0,
+      "recall_at_1": 1.0,
+      "false_candidate_rate": 0.0,
+      "captured_steps": 16,
+      "scripted_steps": 16,
+      "capture_and_fixture_ms": 1109.04,
+      "verify_ms": 76.805,
+      "storage_bytes": 586221,
+      "cases": [
+        {
+          "case": "unchanged",
+          "changed_bytes": false,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": false,
+          "B2_signed_bytes": "MATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "rename",
+          "changed_bytes": false,
+          "B0_name_time_flag": true,
+          "B1_hash_flag": false,
+          "B2_signed_bytes": "MATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "metadata",
+          "changed_bytes": true,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": true,
+          "B2_signed_bytes": "MISMATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "pixel",
+          "changed_bytes": true,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": true,
+          "B2_signed_bytes": "MISMATCH",
+          "B3_changed_fields": [
+            "pixels"
+          ]
+        },
+        {
+          "case": "missing",
+          "changed_bytes": null,
+          "B0_name_time_flag": null,
+          "B1_hash_flag": null,
+          "B2_signed_bytes": "MISSING",
+          "B3_changed_fields": null
+        }
+      ]
+    },
+    {
+      "seed": 53,
+      "input_digests": [
+        "sha256:f2a63bdc8db75fa6f5c7308e021ddeba944898ac5e895e53f41c1c8ae948aff3",
+        "sha256:0bd7a309469adb8826d0dbe45a77cb7780dd61742283fc8c0327c1691ef8e63f",
+        "sha256:c871580047aee0fccef274444add24c0170c7aeac9f944f34803438055e80432",
+        "sha256:efc0bb85cc8e323c9fb36d4a157e5761150adefeefbd27d54a7a1d68f989c262",
+        "sha256:31b116a12e94dd6a181b66b788a9fa1ff42b2c08d05c42e8b7fec411e716d380",
+        "sha256:ec0079946ea65a17c1bbc86637126e790ea317c01797d2cb986fbee421b133e4",
+        "sha256:ac1d333a0233601ea517e961f638d73c7d8d34c71e8026b32c5c3032f501f018",
+        "sha256:640aab93a8f5a3610f3149e32f073a160353dfc625334e19a6424ee70ca4ae36"
+      ],
+      "pairs": 8,
+      "hits_at_1": 8,
+      "precision_at_1": 1.0,
+      "recall_at_1": 1.0,
+      "false_candidate_rate": 0.0,
+      "captured_steps": 16,
+      "scripted_steps": 16,
+      "capture_and_fixture_ms": 1106.567,
+      "verify_ms": 92.758,
+      "storage_bytes": 583191,
+      "cases": [
+        {
+          "case": "unchanged",
+          "changed_bytes": false,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": false,
+          "B2_signed_bytes": "MATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "rename",
+          "changed_bytes": false,
+          "B0_name_time_flag": true,
+          "B1_hash_flag": false,
+          "B2_signed_bytes": "MATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "metadata",
+          "changed_bytes": true,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": true,
+          "B2_signed_bytes": "MISMATCH",
+          "B3_changed_fields": []
+        },
+        {
+          "case": "pixel",
+          "changed_bytes": true,
+          "B0_name_time_flag": false,
+          "B1_hash_flag": true,
+          "B2_signed_bytes": "MISMATCH",
+          "B3_changed_fields": [
+            "pixels"
+          ]
+        },
+        {
+          "case": "missing",
+          "changed_bytes": null,
+          "B0_name_time_flag": null,
+          "B1_hash_flag": null,
+          "B2_signed_bytes": "MISSING",
+          "B3_changed_fields": null
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Synthetic circles only, no tuned threshold",
+    "B0 assumes unchanged timestamps",
+    "One relevant original per resized query",
+    "B3 compares separately decoded snapshots. Missing bytes abstain."
+  ]
+}

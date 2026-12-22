@@ -1,0 +1,18 @@
+[project]
+name = "foliograph"
+version = "0.2.0rc2"
+requires-python = ">=3.12,<3.15"
+dependencies = ["cryptography>=44", "rfc8785", "pydantic>=2", "fastapi", "uvicorn", "pillow>=11", "python-multipart", "typer", "numpy>=2.2,<3", "c2pa-python==0.39.2"]
+
+[project.scripts]
+foliograph = "foliograph.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff", "playwright"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"frontend/dist" = "foliograph/static"
