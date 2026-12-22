@@ -105,4 +105,6 @@ def run(root):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        run(Path(tmp))
+        # Windows runners can spell TEMP using an 8.3 alias. Resolve only
+        # this newly created test directory before passing it to the vault.
+        run(Path(tmp).resolve(strict=True))

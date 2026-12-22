@@ -26,7 +26,7 @@ Run `uv run python scripts/evaluate.py` to reproduce the [three-seed raster eval
 * GLB surface comparison uses the first mesh-local triangle primitive. Search examines at most 256 recent alternatives. An overlay requires matching indexing and acceptable fitted error. Broader independent datasets, external resources, evaluated Blender geometry and automatic asynchronous handoff remain open.
 * Archive and HTTP tests cover malformed and bounded synthetic inputs. Browser upload, preview and credential inspection use limited child processes. Comparison can decode meshes in the main process. Process separation is not a privilege boundary. No independent security audit, Windows resource containment guarantee or untrusted multi-user deployment is claimed.
 * The route types derive from OpenAPI and CI checks for drift. Full response typing, large-graph interaction, accessibility review, retention controls and sustained concurrency testing remain open. Run tests with `uv run pytest tests -q` so local packaging environments under data are excluded.
-* The CI matrix includes macOS. No hosted CI or macOS execution was observed here. A release owner still needs to choose the project license and approve redistribution after reviewing native dependencies and notices. The candidate is unpublished.
+* The [hosted CI matrix](https://github.com/KRAZATEC/FOLIOGRAPH/actions/workflows/checks.yml) runs tests and builds wheels on macOS, Ubuntu and Windows. The browser workflow runs on Windows only. Hosted tests do not cover manual desktop use or Blender on macOS. A release owner still needs to choose the project license and approve redistribution after reviewing native dependencies and notices.
 
 ---
 
