@@ -5,6 +5,7 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -21,6 +22,16 @@ jobs:
       - run: uv run ruff check
       - run: uv run pytest -q
       - run: uv build --wheel
+      - name: Verify installed wheel and restore
+        shell: bash
+        run: |
+          uv venv --python 3.12 .verify
+          python_path=.verify/bin/python
+          if [ "$RUNNER_OS" = "Windows" ]; then python_path=.verify/Scripts/python.exe; fi
+          uv export --locked --no-dev --no-emit-project --output-file requirements.txt >/dev/null
+          uv pip install --python "$python_path" --require-hashes -r requirements.txt
+          uv pip install --python "$python_path" --no-deps dist/*.whl
+          "$python_path" -I scripts/release_smoke.py
       - if: runner.os == 'macOS'
         run: |
           uv run playwright install webkit

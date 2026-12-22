@@ -375,11 +375,22 @@ function App() {
   selectedVersion.current = v;
   const [cursor, setCursor] = useState<number | null>(null);
   const [paging, setPaging] = useState(false);
+  const [impactPending, setImpactPending] = useState(false);
   const generation = React.useRef(0);
   const dialog = React.useRef<HTMLDialogElement>(null);
+  const opener = React.useRef<HTMLElement | null>(null);
   React.useLayoutEffect(() => {
     const node = dialog.current;
-    if (!modal || !node) return;
+    if (!modal || !node) {
+      opener.current?.focus({ preventScroll: true });
+      opener.current = null;
+      return;
+    }
+    if (
+      document.activeElement instanceof HTMLElement &&
+      !node.contains(document.activeElement)
+    )
+      opener.current = document.activeElement;
     node.showModal();
     node.querySelector("button")?.focus();
     return () => node.close();
@@ -422,10 +433,6 @@ function App() {
       request(`versions/${v}/components`)
         .then((x) => active && B(x))
         .catch(fail);
-      if (p.manifest)
-        request(`versions/${v}/lineage`)
-          .then((x) => active && I(x))
-          .catch(fail);
       if (p.manifest)
         request(`verify/${v}`, true)
           .then((x) => active && V(x))
@@ -657,6 +664,29 @@ function App() {
                     {result("Signature", r?.signature)}
                     {result("Signer", r?.trust)}
                     {result("Lineage", report?.lineage)}
+                    {!impact && p.manifest && (
+                      <button
+                        className="wide"
+                        disabled={impactPending}
+                        onClick={async () => {
+                          setImpactPending(true);
+                          try {
+                            const result = await request(
+                              `versions/${v}/lineage`,
+                            );
+                            if (selectedVersion.current === v) I(result);
+                          } catch (err) {
+                            fail(err as Error);
+                          } finally {
+                            setImpactPending(false);
+                          }
+                        }}
+                      >
+                        {impactPending
+                          ? "Checking declared impact…"
+                          : "Check declared impact"}
+                      </button>
+                    )}
                     {impact && (
                       <details className="impact">
                         <summary>
@@ -867,7 +897,10 @@ function App() {
       {modal && (
         <dialog
           ref={dialog}
-          onCancel={() => M("")}
+          onCancel={(event) => {
+            event.preventDefault();
+            M("");
+          }}
           aria-label={modal}
           className={
             "dialog " +
@@ -949,6 +982,13 @@ function App() {
                     value={other}
                     onChange={(e) => O(e.target.value)}
                   >
+                    {other && !items.some((a) => id(a) === other) && (
+                      <option value={other}>
+                        {candidates?.find((x) => x.version === other)?.name ||
+                          other}{" "}
+                        · {other.slice(0, 6)}
+                      </option>
+                    )}
                     {options}
                   </select>
                   <Viewer key={other} id={other} />

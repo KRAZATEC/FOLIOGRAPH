@@ -11,7 +11,7 @@ from foliograph.store import Vault
 
 assert (dist / "index.html").is_file() and list((dist / "assets").glob("Viewer*.js"))
 with TemporaryDirectory() as tmp:
-    root = Path(tmp)
+    root = Path(tmp).resolve(strict=True)
     with Vault(root / "sender") as sender:
         selected = demo.demo(sender)
         obj = io.BytesIO()
