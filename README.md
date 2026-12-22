@@ -152,5 +152,5 @@ The local RC2 runs passed 55 tests on Windows and 55 on Ubuntu under WSL. The Wi
 
 [Back to top ↑](#foliograph)　·　[Design decisions](docs/ADR-001.md)　·　[Dependency notices](docs/THIRD_PARTY_NOTICES.txt)　·　[Report an issue](https://github.com/KRAZATEC/FOLIOGRAPH/issues/new)
 
-Project license pending owner selection. Third-party notices apply to their respective dependencies.
+[Proprietary · All rights reserved](LICENSE). Third-party notices apply to their respective dependencies.
 

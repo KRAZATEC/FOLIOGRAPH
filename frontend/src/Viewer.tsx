@@ -19,7 +19,14 @@ function load(id: string) {
       fetch("/api/v1/preview/" + id).then(async (r) => {
         if (!r.ok) return null;
         if (r.headers.get("content-type")?.includes("image"))
-          return URL.createObjectURL(await r.blob());
+          return new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(reader.error);
+            r.blob()
+              .then((b) => reader.readAsDataURL(b))
+              .catch(reject);
+          });
         return r.json();
       }),
     );
@@ -93,10 +100,22 @@ function setup(g: Geometry, overlay?: number[]) {
   };
 }
 export function Thumb({ id }: { id: string }) {
+  const host = useRef<HTMLSpanElement>(null);
+  const [visible, show] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        show(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(host.current!);
+    return () => observer.disconnect();
+  }, []);
   const [url, set] = useState(thumbs.get(id));
   useEffect(() => {
     let active = true;
-    if (!thumbs.has(id))
+    if (visible && !thumbs.has(id))
       load(id)
         .then((g) => {
           if (!g || !active) return;
@@ -107,6 +126,7 @@ export function Thumb({ id }: { id: string }) {
             const s = setup(g);
             s.camera.position.z = 3.75;
             renderer.render(s.scene, s.camera);
+            if (thumbs.size >= 96) thumbs.delete(thumbs.keys().next().value!);
             thumbs.set(id, renderer.domElement.toDataURL());
             s.dispose();
           }
@@ -116,9 +136,11 @@ export function Thumb({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, visible]);
   return (
-    <span className="thumb">{url ? <img src={url} alt="" /> : <Box />}</span>
+    <span ref={host} className="thumb">
+      {url ? <img src={url} alt="" /> : <Box />}
+    </span>
   );
 }
 export function Viewer({ id, overlay }: { id: string; overlay?: number[] }) {
@@ -141,12 +163,54 @@ export function Viewer({ id, overlay }: { id: string; overlay?: number[] }) {
           return;
         }
         const r = new T.WebGLRenderer({ antialias: true, alpha: true });
+        r.domElement.tabIndex = 0;
+        r.domElement.setAttribute(
+          "aria-label",
+          "3D preview. Use arrow keys to orbit, plus and minus to zoom, Home to reset.",
+        );
+        r.domElement.setAttribute("role", "application");
         host.appendChild(r.domElement);
         r.setPixelRatio(Math.min(2, devicePixelRatio));
         const s = setup(g, overlay),
           c = new OrbitControls(s.camera, r.domElement);
         c.minDistance = 1.15;
         c.maxDistance = 12;
+        r.domElement.onkeydown = (event) => {
+          const key = event.key;
+          if (
+            ![
+              "ArrowLeft",
+              "ArrowRight",
+              "ArrowUp",
+              "ArrowDown",
+              "=",
+              "+",
+              "-",
+              "Home",
+            ].includes(key) ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey
+          )
+            return;
+          event.preventDefault();
+          if (key === "Home") {
+            c.reset();
+            return;
+          }
+          const pos = new T.Spherical().setFromVector3(
+            s.camera.position.clone().sub(c.target),
+          );
+          if (key === "ArrowLeft") pos.theta -= 0.12;
+          if (key === "ArrowRight") pos.theta += 0.12;
+          if (key === "ArrowUp") pos.phi -= 0.12;
+          if (key === "ArrowDown") pos.phi += 0.12;
+          if (key === "-") pos.radius *= 1.1;
+          if (key === "+" || key === "=") pos.radius /= 1.1;
+          pos.makeSafe();
+          s.camera.position.setFromSpherical(pos).add(c.target);
+          c.update();
+        };
         const draw = () => r.render(s.scene, s.camera);
         c.addEventListener("change", draw);
         reset.current = () => {
@@ -194,7 +258,7 @@ export function Viewer({ id, overlay }: { id: string; overlay?: number[] }) {
       <div className="render" ref={ref} />
       {mode !== "3D" && (
         <div className="render">
-          {mode.startsWith("blob:") ? (
+          {mode.startsWith("data:image/") ? (
             <img src={mode} alt="Raster preview" />
           ) : (
             mode
@@ -207,6 +271,7 @@ export function Viewer({ id, overlay }: { id: string; overlay?: number[] }) {
           <>
             <button
               title="Toggle wireframe"
+              aria-pressed={wire}
               className={wire ? "on" : ""}
               onClick={() => toggle.current()}
             >
@@ -217,7 +282,11 @@ export function Viewer({ id, overlay }: { id: string; overlay?: number[] }) {
             </button>
           </>
         )}
-        <button title="Expand preview" onClick={() => F(!full)}>
+        <button
+          title={full ? "Collapse preview" : "Expand preview"}
+          aria-expanded={full}
+          onClick={() => F(!full)}
+        >
           {full ? <Minimize /> : <Maximize />}
         </button>
       </div>

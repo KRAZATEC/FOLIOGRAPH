@@ -183,7 +183,8 @@ def mesh(b):
 def inspect(path, name):
     suffix = name.lower().split(".")[-1]
     if suffix in ("jpg", "jpeg", "png", "webp"):
-        with Image.open(path, formats=["JPEG", "PNG", "WEBP"]) as im:
+        decoder = "JPEG" if suffix in ("jpg", "jpeg") else suffix.upper()
+        with Image.open(path, formats=[decoder]) as im:
             if im.width * im.height > 16000000:
                 raise ValueError("Pixel limit")
             rgba = ImageOps.exif_transpose(im).convert("RGBA")

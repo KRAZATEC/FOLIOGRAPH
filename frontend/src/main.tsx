@@ -98,8 +98,9 @@ async function request(
   post = false,
   body?: FormData,
   token?: string,
+  query = "",
 ) {
-  const r = await fetch(api + path, {
+  const r = await fetch(api + path + query, {
     method: post ? "POST" : "GET",
     headers: {
       "X-Foliograph": "studio",
@@ -165,7 +166,30 @@ function Graph({
     }
   for (const key of connected)
     for (const next of links.get(key) ?? []) connected.add(next);
-  const arr = all.filter((a) => connected.has(id(a))).reverse();
+  const component = all.filter((a) => connected.has(id(a))).reverse();
+  const offset = Math.max(
+    0,
+    Math.min(component.length - 60, component.indexOf(p) - 30),
+  );
+  const arr = component.slice(offset, offset + 60);
+  const visible = new Map(arr.map((a) => [id(a), a]));
+  const boundary = [
+    ...new Set(
+      arr.flatMap((a) =>
+        a.inputs
+          .filter(
+            (i) =>
+              !visible.has(i.version_id) ||
+              visible.get(i.version_id)?.manifest !== i.manifest_digest,
+          )
+          .map((i) => i.version_id),
+      ),
+    ),
+  ];
+  const selected = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    selected.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [p, offset]);
   const levels = new Map<string, number>();
   for (const a of arr)
     levels.set(
@@ -185,7 +209,13 @@ function Graph({
     <section className="gene">
       <div className="line">
         <Network />
-        Lineage <small>{arr.length} versions</small>
+        Lineage{" "}
+        <small>
+          {arr.length === component.length
+            ? arr.length
+            : arr.length + " of " + component.length}{" "}
+          versions
+        </small>
         <span className="push" />
         <button title="Zoom out" onClick={() => Z(Math.max(0.8, zoom - 0.2))}>
           <Minus />
@@ -194,7 +224,28 @@ function Graph({
           <Plus />
         </button>
       </div>
-      <div className="map">
+      {boundary.length > 0 && (
+        <details className="boundary">
+          <summary>
+            {boundary.length} parent references outside this view or unresolved
+          </summary>
+          {boundary.map((k) =>
+            byId.has(k) ? (
+              <button key={k} onClick={() => choose(k)}>
+                Inspect {name(byId.get(k)!)}
+              </button>
+            ) : (
+              <p key={k}>Unavailable or unloaded · {k}</p>
+            ),
+          )}
+        </details>
+      )}
+      <div
+        className="map"
+        tabIndex={0}
+        role="region"
+        aria-label="Scrollable version graph"
+      >
         <div
           style={{
             width: zoom * 100 + "%",
@@ -218,7 +269,7 @@ function Graph({
           >
             {arr.flatMap((a) =>
               a.inputs.map((i) => {
-                const b = arr.find((b) => id(b) === i.version_id);
+                const b = visible.get(i.version_id);
                 if (!b || b.manifest !== i.manifest_digest) return null;
                 const [x, y] = coords(b),
                   [u, v] = coords(a),
@@ -253,6 +304,9 @@ function Graph({
             return (
               <button
                 key={id(a)}
+                ref={a === p ? selected : undefined}
+                aria-current={a === p ? "true" : undefined}
+                aria-description={a.inputs.length + " parents"}
                 onClick={() => choose(id(a))}
                 className={"node " + (a === p ? "selected" : "")}
                 style={{
@@ -282,6 +336,7 @@ function App() {
     reason?: string;
     version?: string;
   }>();
+  const [truncated, setTruncated] = useState(false);
   const [candidates, setCandidates] =
     useState<{ name: string; version: string; distance: number }[]>();
   const [overlay, setOverlay] = useState(false);
@@ -318,13 +373,39 @@ function App() {
   const fail = (e: Error) => E(e.message);
   const selectedVersion = React.useRef(v);
   selectedVersion.current = v;
-  async function reload() {
-    const data = await request("library");
-    A(data.items.filter((a: any) => !a.error));
-    K(data.policy);
-    R(true);
-    if (data.items.some((a: any) => a.error))
-      E("One or more claims failed validation. Run CLI verification.");
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [paging, setPaging] = useState(false);
+  const generation = React.useRef(0);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const node = dialog.current;
+    if (!modal || !node) return;
+    node.showModal();
+    node.querySelector("button")?.focus();
+    return () => node.close();
+  }, [modal]);
+  async function reload(before?: number) {
+    const serial = ++generation.current;
+    setPaging(true);
+    try {
+      const data = await request(
+        "library",
+        false,
+        undefined,
+        undefined,
+        before ? "?before=" + before : "",
+      );
+      if (serial !== generation.current) return;
+      const page = data.items.filter((a: any) => !a.error);
+      A((old) => (before ? [...old, ...page] : page));
+      setCursor(data.next);
+      K(data.policy);
+      R(true);
+      if (data.items.some((a: any) => a.error))
+        E("One or more claims failed validation. Run CLI verification.");
+    } finally {
+      if (serial === generation.current) setPaging(false);
+    }
   }
   useEffect(() => {
     reload().catch(fail);
@@ -437,13 +518,17 @@ function App() {
     ));
   return (
     <>
+      <a className="skip" href="#workspace">
+        Skip to workspace
+      </a>
       <header>
+        <h1 className="sr">Foliograph studio</h1>
         <div className="logo">
           <Layers />
           FOLIOGRAPH
         </div>
         <nav>
-          <button className="active" onClick={() => M("")}>
+          <button aria-current="page" className="active" onClick={() => M("")}>
             <GitFork />
             Studio
           </button>
@@ -476,8 +561,8 @@ function App() {
           Import asset
         </button>
       </header>
-      <main>
-        <aside>
+      <main id="workspace" tabIndex={-1}>
+        <aside aria-label="Asset library">
           <div className="line">
             Asset library <small>{items.length}</small>
             <span className="push" />
@@ -491,12 +576,15 @@ function App() {
           <label className="search">
             <Search />
             <input
-              placeholder="Search assets…"
+              aria-label="Search loaded assets"
+              placeholder="Search loaded assets…"
               value={q}
               onChange={(e) => Q(e.target.value)}
             />
           </label>
-          <h4>All versions</h4>
+          <h2 className="eyebrow">
+            {cursor ? "Loaded versions" : "All versions"}
+          </h2>
           {items
             .filter((a) =>
               (out(a).name + a.project).toLowerCase().includes(q.toLowerCase()),
@@ -505,6 +593,7 @@ function App() {
               <button
                 key={id(a)}
                 className={"asset " + (a === p ? "selected" : "")}
+                aria-current={a === p ? "true" : undefined}
                 onClick={() => S(id(a))}
               >
                 <Thumb id={id(a)} />
@@ -517,6 +606,18 @@ function App() {
                 {a === p && <ChevronRight />}
               </button>
             ))}
+          {cursor && (
+            <button
+              className="wide"
+              disabled={paging}
+              onClick={() => reload(cursor).catch(fail)}
+            >
+              {paging ? "Loading…" : "Load older versions"}
+            </button>
+          )}
+          <span className="sr" aria-live="polite">
+            {items.length} versions loaded
+          </span>
           {!items.length && ready && (
             <p>Import a file to start your library.</p>
           )}
@@ -535,7 +636,7 @@ function App() {
               <Viewer key={v} id={v} />
               <Graph p={p} all={items} choose={S} />
             </article>
-            <aside className="right">
+            <aside className="right" aria-label="Evidence inspector">
               <div className="line">
                 <ShieldCheck />
                 Evidence inspector
@@ -548,7 +649,7 @@ function App() {
                 {p.tool.startsWith("Foliograph generator") && (
                   <small>Synthetic demo · procedural geometry</small>
                 )}
-                <h4>Verification</h4>
+                <h3 className="eyebrow">Verification</h3>
                 {p.manifest ? (
                   <>
                     {result("File bytes", o?.bytes)}
@@ -565,7 +666,11 @@ function App() {
                           Dependent versions only. Their bytes may be unchanged.
                         </p>
                         {impact.declared_descendants.map((i) => (
-                          <button key={i} onClick={() => S(i)}>
+                          <button
+                            key={i}
+                            disabled={!items.some((a) => id(a) === i)}
+                            onClick={() => S(i)}
+                          >
                             {items.find((a) => id(a) === i)?.outputs[0].name ||
                               i}
                           </button>
@@ -586,9 +691,7 @@ function App() {
                       className="verify"
                       onClick={() => {
                         V(undefined);
-                        request(`verify/${v}`, true)
-                          .then(V)
-                          .catch(fail);
+                        request(`verify/${v}`, true).then(V).catch(fail);
                       }}
                     >
                       <ShieldCheck />
@@ -611,7 +714,7 @@ function App() {
                 )}
               </section>
               <section>
-                <h4>Components</h4>
+                <h3 className="eyebrow">Components</h3>
                 <small>{snap.profile}</small>
                 {String(snap.profile).startsWith("glb") && (
                   <>
@@ -624,7 +727,10 @@ function App() {
                           const data = await request(
                             `versions/${v}/candidates`,
                           );
-                          if (selectedVersion.current === v) setCandidates(data.results);
+                          if (selectedVersion.current === v) {
+                            setTruncated(data.truncated);
+                            setCandidates(data.results);
+                          }
                         } catch (err) {
                           fail(err as Error);
                         } finally {
@@ -637,6 +743,11 @@ function App() {
                     </button>
                     {candidates && (
                       <div className="similar">
+                        {truncated && (
+                          <small>
+                            Search limited to 256 recent alternatives
+                          </small>
+                        )}
                         <small>
                           {candidates.length
                             ? "Candidate distances · lower is closer"
@@ -666,8 +777,12 @@ function App() {
                       onClick={async () => {
                         setChecking(true);
                         try {
-                          const result = await request(`versions/${v}/credentials`, true);
-                          if (selectedVersion.current === v) setCredential(result);
+                          const result = await request(
+                            `versions/${v}/credentials`,
+                            true,
+                          );
+                          if (selectedVersion.current === v)
+                            setCredential(result);
                         } catch (err) {
                           fail(err as Error);
                         } finally {
@@ -706,7 +821,7 @@ function App() {
                   ))}
               </section>
               <section>
-                <h4>Manifest</h4>
+                <h3 className="eyebrow">Manifest</h3>
                 <small>File SHA-256</small>
                 <Hash value={out(p).blob_digest} />
                 {p.manifest && (
@@ -750,312 +865,321 @@ function App() {
         )}
       </main>
       {modal && (
-        <div className="shade" onKeyDown={(e) => e.key === "Escape" && M("")}>
-          <div
-            role="dialog"
-            aria-label={modal}
-            className={
-              "dialog " +
-              (modal === "Compare"
-                ? "large"
-                : modal === "Lab & jobs"
-                  ? "lab"
-                  : "")
-            }
-          >
-            <div className="line">
-              {modal}
-              <span className="push" />
-              <button autoFocus title="Close" onClick={() => M("")}>
-                <X />
+        <dialog
+          ref={dialog}
+          onCancel={() => M("")}
+          aria-label={modal}
+          className={
+            "dialog " +
+            (modal === "Compare"
+              ? "large"
+              : modal === "Lab & jobs"
+                ? "lab"
+                : "")
+          }
+        >
+          <div className="line">
+            {modal}
+            <span className="push" />
+            <button title="Close" aria-label="Close" onClick={() => M("")}>
+              <X />
+            </button>
+          </div>
+          {modal === "Lab & jobs" && (
+            <Lab
+              version={p?.manifest ? v : undefined}
+              request={request}
+              fail={fail}
+            />
+          )}
+          {modal === "Import asset" && (
+            <form onSubmit={submit}>
+              <p>
+                Capture an unsigned draft. Select only files you want stored
+                locally. Maximum 256 MiB.
+              </p>
+              <input type="file" name="file" aria-label="Asset file" required />
+              <label>
+                Project
+                <input
+                  name="project"
+                  defaultValue={p?.project || "Studio"}
+                  required
+                />
+              </label>
+              <details>
+                <summary>Declare signed parents from this project</summary>
+                {items
+                  .filter((a) => a.manifest)
+                  .map((a) => (
+                    <label key={id(a)}>
+                      <input name="parent" type="checkbox" value={id(a)} />
+                      {out(a).name} · {a.project}
+                    </label>
+                  ))}
+              </details>
+              <button disabled={busy} className="primary">
+                {busy ? "Capturing…" : "Save draft"}
               </button>
-            </div>
-            {modal === "Lab & jobs" && (
-              <Lab
-                version={p?.manifest ? v : undefined}
-                request={request}
-                fail={fail}
-              />
-            )}
-            {modal === "Import asset" && (
-              <form onSubmit={submit}>
-                <p>
-                  Capture an unsigned draft. Select only files you want stored
-                  locally. Maximum 256 MiB.
-                </p>
-                <input type="file" name="file" required />
-                <label>
-                  Project
-                  <input
-                    name="project"
-                    defaultValue={p?.project || "Studio"}
-                    required
+            </form>
+          )}
+          {modal === "Manifest" && (
+            <>
+              <p>
+                Canonical JSON · Signed statements can contain inaccurate
+                declarations.
+              </p>
+              <pre>{text}</pre>
+            </>
+          )}
+          {modal === "Compare" && p && (
+            <>
+              <div className="pair">
+                <div>
+                  {out(p).name}
+                  <Viewer
+                    key={v}
+                    id={v}
+                    overlay={overlay ? diff?.alignment?.positions : undefined}
                   />
-                </label>
-                <details>
-                  <summary>Declare signed parents from this project</summary>
-                  {items
-                    .filter((a) => a.manifest)
-                    .map((a) => (
-                      <label key={id(a)}>
-                        <input name="parent" type="checkbox" value={id(a)} />
-                        {out(a).name} · {a.project}
-                      </label>
-                    ))}
-                </details>
-                <button disabled={busy} className="primary">
-                  {busy ? "Capturing…" : "Save draft"}
-                </button>
-              </form>
-            )}
-            {modal === "Manifest" && (
-              <>
-                <p>
-                  Canonical JSON · Signed statements can contain inaccurate
-                  declarations.
-                </p>
-                <pre>{text}</pre>
-              </>
-            )}
-            {modal === "Compare" && p && (
-              <>
-                <div className="pair">
-                  <div>
-                    {out(p).name}
-                    <Viewer
-                      key={v}
-                      id={v}
-                      overlay={overlay ? diff?.alignment?.positions : undefined}
-                    />
-                  </div>
-                  <div>
-                    <select value={other} onChange={(e) => O(e.target.value)}>
-                      {options}
-                    </select>
-                    <Viewer key={other} id={other} />
-                  </div>
                 </div>
-                {diff?.surface_distance != null && (
-                  <div className="comparison">
-                    <b>Surface distance · {diff.surface_distance.toFixed(5)}</b>
-                    <small>
-                      First primitive · lower is closer · candidate only
-                    </small>
-                    {diff.alignment ? (
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={overlay}
-                          onChange={(e) => setOverlay(e.target.checked)}
-                        />
-                        Overlay aligned mesh in teal · RMS error{" "}
-                        {(diff.alignment.rms * 100).toFixed(2)}%
-                      </label>
-                    ) : (
-                      <small>
-                        Overlay unavailable for this vertex correspondence.
-                      </small>
-                    )}
-                  </div>
-                )}
-                <h4>Changed snapshot fields</h4>
-                {diff
-                  ? diff.changes.join(", ") ||
-                    "No differences in inspected fields"
-                  : "Comparing…"}
-                <p>
-                  Similarity is a navigation aid only.{" "}
-                  {diff?.axis_distance != null
-                    ? "Bounding box ratio distance " + diff.axis_distance
-                    : diff?.hamming_distance != null
-                      ? "Image hash distance " + diff.hamming_distance
-                      : ""}
-                </p>
-              </>
-            )}
-            {modal === "Evidence exchange" && (
-              <>
-                {p?.manifest && (
-                  <>
-                    <h4>{out(p).name}</h4>
+                <div>
+                  <select
+                    aria-label="Version to compare"
+                    value={other}
+                    onChange={(e) => O(e.target.value)}
+                  >
+                    {options}
+                  </select>
+                  <Viewer key={other} id={other} />
+                </div>
+              </div>
+              {diff?.surface_distance != null && (
+                <div className="comparison">
+                  <b>Surface distance · {diff.surface_distance.toFixed(5)}</b>
+                  <small>
+                    First primitive · lower is closer · candidate only
+                  </small>
+                  {diff.alignment ? (
                     <label>
                       <input
                         type="checkbox"
-                        checked={proof}
-                        onChange={(e) => P(e.target.checked)}
+                        checked={overlay}
+                        onChange={(e) => setOverlay(e.target.checked)}
                       />
-                      Omit asset bytes
+                      Overlay aligned mesh in teal · RMS error{" "}
+                      {(diff.alignment.rms * 100).toFixed(2)}%
                     </label>
-                    {!proof && report && (
-                      <details>
-                        <summary>Choose individual omissions</summary>
-                        {[
-                          ...new Map(
-                            report.claims
-                              .flatMap((c) => c.outputs)
-                              .map((x) => [x.blob_digest, x]),
-                          ).values(),
-                        ].map((x) => (
-                          <label key={x.blob_digest}>
-                            <input
-                              type="checkbox"
-                              checked={omit.includes(x.blob_digest)}
-                              onChange={(ev) =>
-                                L(
-                                  ev.target.checked
-                                    ? [...omit, x.blob_digest]
-                                    : omit.filter((h) => h !== x.blob_digest),
-                                )
-                              }
-                            />
-                            Omit {x.name} · {x.blob_digest.slice(7, 15)}
-                          </label>
-                        ))}
-                      </details>
-                    )}
-                    <p>
-                      Includes declared ancestors and their snapshots. Share the
-                      root digest separately.
-                    </p>
-                    <Hash value={p.manifest} />
-                    <a
-                      className="primary"
-                      href={
-                        api +
-                        "export/" +
-                        v +
-                        "?proof=" +
-                        proof +
-                        omit
-                          .map((x) => "&omit=" + encodeURIComponent(x))
-                          .join("")
-                      }
-                    >
-                      <Download />
-                      Download ZIP
-                    </a>
-                  </>
-                )}
-                <form onSubmit={submit}>
-                  <h4>Review a bundle locally</h4>
-                  <input
-                    type="file"
-                    name="file"
-                    onChange={() => {
-                      W(undefined);
-                      T("");
-                    }}
-                    required
-                  />
-                  <input
-                    name="expected"
-                    onChange={() => {
-                      W(undefined);
-                      T("");
-                    }}
-                    placeholder="Expected root digest (optional)"
-                  />
-                  <button className="wide" disabled={busy}>
-                    Verify bundle
-                  </button>
-                  {reviewed && (
-                    <button
-                      className="primary"
-                      type="button"
-                      disabled={busy}
-                      onClick={async () => {
-                        if (
-                          !confirm(
-                            "Store the reviewed versions and asset bytes locally without enrolling any signer?",
-                          )
-                        )
-                          return;
-                        U(true);
-                        try {
-                          const form = new FormData();
-                          form.set("file", reviewed.file);
-                          form.set("expected", reviewed.root);
-                          form.set("commit_digest", reviewed.digest);
-                          const x = await request("bundles/import", true, form);
-                          await reload();
-                          S(x.claims[0].outputs[0].version_id);
-                          M("");
-                        } catch (err) {
-                          fail(err as Error);
-                        } finally {
-                          U(false);
-                        }
-                      }}
-                    >
-                      Import reviewed bundle
-                    </button>
-                  )}
-                  {text && !reviewed && (
+                  ) : (
                     <small>
-                      Import requires complete evidence and a matching expected
-                      root.
+                      Overlay unavailable for this vertex correspondence.
                     </small>
                   )}
-                  {text && <pre>{text}</pre>}
-                </form>
-              </>
-            )}
-            {modal === "Trust & keys" && (
-              <>
-                <p>
-                  Confirm fingerprints independently. Trust applies across this
-                  workspace, including earlier claims. Signing keys stay outside
-                  the browser.
-                </p>
-                {[
-                  ...new Set([
-                    ...items.map((a) => a.actor_key_id).filter(Boolean),
-                    ...Object.keys(policy),
-                  ]),
-                ].map((k) => (
-                  <section key={k}>
-                    <code>{k}</code>
-                    <p>{policy[k] || "Unknown signer"}</p>
-                    <div className="line">
-                      {["trust", "revoke", "forget"].map((x) => (
-                        <button
-                          key={x}
-                          className="wide"
-                          onClick={async () => {
-                            const cmd =
-                              "uv run foliograph authorize " + x + " " + k;
-                            const token = prompt(
-                              "Run the following in your workspace and paste the one-time approval code within two minutes.\n\n" +
-                                cmd,
-                            );
-                            if (token)
-                              try {
-                                await request(
-                                  `trust/${x}/${k}`,
-                                  true,
-                                  undefined,
-                                  token.trim(),
-                                );
-                                await reload();
-                              } catch (err) {
-                                fail(err as Error);
-                              }
-                          }}
-                        >
-                          {fmt(x)}
-                        </button>
+                </div>
+              )}
+              <h3 className="eyebrow">Changed snapshot fields</h3>
+              {diff
+                ? diff.changes.join(", ") ||
+                  "No differences in inspected fields"
+                : "Comparing…"}
+              <p>
+                Similarity is a navigation aid only.{" "}
+                {diff?.axis_distance != null
+                  ? "Bounding box ratio distance " + diff.axis_distance
+                  : diff?.hamming_distance != null
+                    ? "Image hash distance " + diff.hamming_distance
+                    : ""}
+              </p>
+            </>
+          )}
+          {modal === "Evidence exchange" && (
+            <>
+              {p?.manifest && (
+                <>
+                  <h3 className="eyebrow">{out(p).name}</h3>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={proof}
+                      onChange={(e) => P(e.target.checked)}
+                    />
+                    Omit asset bytes
+                  </label>
+                  {!proof && report && (
+                    <details>
+                      <summary>Choose individual omissions</summary>
+                      {[
+                        ...new Map(
+                          report.claims
+                            .flatMap((c) => c.outputs)
+                            .map((x) => [x.blob_digest, x]),
+                        ).values(),
+                      ].map((x) => (
+                        <label key={x.blob_digest}>
+                          <input
+                            type="checkbox"
+                            checked={omit.includes(x.blob_digest)}
+                            onChange={(ev) =>
+                              L(
+                                ev.target.checked
+                                  ? [...omit, x.blob_digest]
+                                  : omit.filter((h) => h !== x.blob_digest),
+                              )
+                            }
+                          />
+                          Omit {x.name} · {x.blob_digest.slice(7, 15)}
+                        </label>
                       ))}
-                    </div>
-                  </section>
-                ))}
-              </>
-            )}
-          </div>
-        </div>
+                    </details>
+                  )}
+                  <p>
+                    Includes declared ancestors and their snapshots. Share the
+                    root digest separately.
+                  </p>
+                  <Hash value={p.manifest} />
+                  <a
+                    className="primary"
+                    href={
+                      api +
+                      "export/" +
+                      v +
+                      "?proof=" +
+                      proof +
+                      omit.map((x) => "&omit=" + encodeURIComponent(x)).join("")
+                    }
+                  >
+                    <Download />
+                    Download ZIP
+                  </a>
+                </>
+              )}
+              <form onSubmit={submit}>
+                <h3 className="eyebrow">Review a bundle locally</h3>
+                <input
+                  aria-label="Evidence ZIP"
+                  type="file"
+                  name="file"
+                  onChange={() => {
+                    W(undefined);
+                    T("");
+                  }}
+                  required
+                />
+                <input
+                  aria-label="Expected root digest"
+                  name="expected"
+                  onChange={() => {
+                    W(undefined);
+                    T("");
+                  }}
+                  placeholder="Expected root digest (optional)"
+                />
+                <button className="wide" disabled={busy}>
+                  Verify bundle
+                </button>
+                {reviewed && (
+                  <button
+                    className="primary"
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (
+                        !confirm(
+                          "Store the reviewed versions and asset bytes locally without enrolling any signer?",
+                        )
+                      )
+                        return;
+                      U(true);
+                      try {
+                        const form = new FormData();
+                        form.set("file", reviewed.file);
+                        form.set("expected", reviewed.root);
+                        form.set("commit_digest", reviewed.digest);
+                        const x = await request("bundles/import", true, form);
+                        await reload();
+                        S(x.claims[0].outputs[0].version_id);
+                        M("");
+                      } catch (err) {
+                        fail(err as Error);
+                      } finally {
+                        U(false);
+                      }
+                    }}
+                  >
+                    Import reviewed bundle
+                  </button>
+                )}
+                {text && !reviewed && (
+                  <small>
+                    Import requires complete evidence and a matching expected
+                    root.
+                  </small>
+                )}
+                {text && <pre>{text}</pre>}
+              </form>
+            </>
+          )}
+          {modal === "Trust & keys" && (
+            <>
+              <p>
+                Confirm fingerprints independently. Trust applies across this
+                workspace, including earlier claims. Signing keys stay outside
+                the browser.
+              </p>
+              {[
+                ...new Set([
+                  ...items.map((a) => a.actor_key_id).filter(Boolean),
+                  ...Object.keys(policy),
+                ]),
+              ].map((k) => (
+                <section key={k}>
+                  <code>{k}</code>
+                  <p>{policy[k] || "Unknown signer"}</p>
+                  <div className="line">
+                    {["trust", "revoke", "forget"].map((x) => (
+                      <button
+                        key={x}
+                        className="wide"
+                        onClick={async () => {
+                          const cmd =
+                            "uv run foliograph authorize " + x + " " + k;
+                          const token = prompt(
+                            "Run the following in your workspace and paste the one-time approval code within two minutes.\n\n" +
+                              cmd,
+                          );
+                          if (token)
+                            try {
+                              await request(
+                                `trust/${x}/${k}`,
+                                true,
+                                undefined,
+                                token.trim(),
+                              );
+                              await reload();
+                            } catch (err) {
+                              fail(err as Error);
+                            }
+                        }}
+                      >
+                        {fmt(x)}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </>
+          )}
+          {error && (
+            <button className="error" onClick={() => E("")}>
+              <span role="alert">{error}</span>
+              <X />
+            </button>
+          )}
+        </dialog>
       )}
-      {error && (
+      {!modal && error && (
         <button className="error" onClick={() => E("")}>
-          {error}
+          <span role="alert">{error}</span>
           <X />
         </button>
       )}

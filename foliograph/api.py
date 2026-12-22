@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -36,7 +37,18 @@ if not 1024 <= PORT <= 65535:
     raise ValueError("Invalid studio port")
 
 
-@api.middleware("http")
+@api.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    return JSONResponse(
+        {
+            "code": "INVALID_REQUEST",
+            "message": "Check request fields and limits.",
+            "request_id": e.uid(),
+        },
+        422,
+    )
+
+
 async def local(request: Request, call_next):
     host = request.headers.get("host")
     origin = request.headers.get("origin")
@@ -92,8 +104,17 @@ async def local(request: Request, call_next):
             },
             422,
         )
+    return response
+
+
+@api.middleware("http")
+async def secure_response(request: Request, call_next):
+    response = await local(request, call_next)
     response.headers.update(
         {
+            "Referrer-Policy": "no-referrer",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'",
@@ -117,9 +138,12 @@ def health():
 
 
 @api.get(prefix + "/library")
-def library():
+def library(
+    before: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 48,
+):
     with Vault() as v:
-        return {"items": v.items(), "policy": v.policy(False)}
+        return {**v.page(before, limit), "policy": v.policy(False)}
 
 
 @api.post(prefix + "/projects", status_code=201)
@@ -205,7 +229,7 @@ def verify(version: str):
 def compare(a: str, b: str):
     from .similarity import compare_versions
 
-    with Vault() as v:
+    with Vault(isolate=True) as v:
         return compare_versions(v, a, b, overlay=True)
 
 
@@ -213,7 +237,7 @@ def compare(a: str, b: str):
 def candidates(version: str, k: Annotated[int, Query(ge=1, le=50)] = 5):
     from .similarity import nearest
 
-    with Vault() as v:
+    with Vault(isolate=True) as v:
         return nearest(v, version, k)
 
 

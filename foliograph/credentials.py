@@ -118,6 +118,47 @@ def validate(data, fmt, anchors=None):
         return dict(report, external="INVALID", reason=type(exc).__name__)
 
 
+def signer_status(certificate, key):
+    from datetime import UTC, datetime
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes
+
+    chain = x509.load_pem_x509_certificates(certificate)
+    leaf = chain[0]
+    now = datetime.now(UTC)
+    if not leaf.public_key() == key.public_key():
+        raise ValueError("Signing key does not match certificate")
+    if any(
+        not cert.not_valid_before_utc <= now < cert.not_valid_after_utc
+        for cert in chain
+    ):
+        raise ValueError("Certificate outside its validity period")
+    if leaf.extensions.get_extension_for_class(x509.BasicConstraints).value.ca:
+        raise ValueError("Expected an end-entity signing certificate")
+    return {
+        "leaf_sha256": leaf.fingerprint(hashes.SHA256()).hex(),
+        "expires": leaf.not_valid_after_utc.isoformat(),
+        "days_remaining": (leaf.not_valid_after_utc - now).days,
+    }
+
+
+def preflight(certificate, key, anchors):
+    """Sign two disposable synthetic samples and validate in a fresh SDK context."""
+    from PIL import Image
+
+    report = signer_status(certificate, key)
+    report["formats"] = {}
+    for fmt in ("png", "jpeg"):
+        sample = io.BytesIO()
+        Image.new("RGB", (48, 48), "teal").save(sample, fmt)
+        _, verified = embed(sample.getvalue(), FORMATS[fmt], certificate, key, anchors)
+        report["formats"][fmt] = verified["trusted"]
+        report["trust_store"] = verified["trust_store"]
+    report["scope"] = "Offline validation against supplied anchors only"
+    return report
+
+
 def embed(data, fmt, certificate, key, anchors):
     import c2pa
 
@@ -130,6 +171,7 @@ def embed(data, fmt, certificate, key, anchors):
         key.curve, ec.SECP256R1
     ):
         raise TypeError("Expected ES256 signer")
+    signer_status(certificate, key)
     info = c2pa.C2paSignerInfo(
         c2pa.C2paSigningAlg.ES256,
         certificate,

@@ -180,15 +180,34 @@ class Vault:
         p["outputs"].sort(key=lambda o: o["version_id"] != v)
         return p, h
 
-    def items(self):
+    def items(self, ids=None):
         rows = []
-        for (v,) in self.db.execute("select id from versions order by rowid desc"):
+        if ids is None:
+            ids = (
+                row[0]
+                for row in self.db.execute(
+                    "select id from versions order by rowid desc"
+                )
+            )
+        for v in ids:
             try:
                 p, h = self.get(v)
                 rows.append(dict(**p, manifest=h))
             except e.CLAIM_ERRORS:
                 rows.append({"error": "Unreadable or invalid claim", "version_id": v})
         return rows
+
+    def page(self, before=None, limit=48):
+        if not 1 <= limit <= 100:
+            raise ValueError("Invalid page size")
+        rows = self.db.execute(
+            "select rowid,id from versions where rowid < ? order by rowid desc limit ?",
+            (before if before is not None else 2**63 - 1, limit + 1),
+        ).fetchall()
+        return {
+            "items": self.items(row[1] for row in rows[:limit]),
+            "next": rows[limit - 1][0] if len(rows) > limit else None,
+        }
 
     def capture(self, path, *args, **kwargs):
         path = Path(path).absolute()

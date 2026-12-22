@@ -36,6 +36,33 @@ def credential_verify(path: Path, anchors: Path | None = None):
     )
 
 
+@media.command("preflight")
+def credential_preflight(certificate: Path, private_key: Path, anchors: Path):
+    """Validate an encrypted signer using disposable in-memory PNG and JPEG samples."""
+    if not typer.confirm(
+        "Sign two synthetic images in memory and check the supplied trust anchors?"
+    ):
+        raise typer.Abort()
+    try:
+        key = ser.load_pem_private_key(
+            credentials.bounded(private_key, 65536),
+            password=getpass("Unlock C2PA key: ").encode(),
+        )
+        show(
+            credentials.preflight(
+                credentials.bounded(certificate, 1024**2),
+                key,
+                credentials.bounded(anchors, 1024**2).decode(),
+            )
+        )
+    except Exception as exc:
+        typer.echo(
+            "Preflight failed. Check certificate validity, encrypted key and supplied anchors.",
+            err=True,
+        )
+        raise typer.Exit(1) from exc
+
+
 @media.command("embed")
 def credential_embed(
     version: str, certificate: Path, private_key: Path, anchors: Path, destination: Path

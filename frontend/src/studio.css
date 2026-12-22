@@ -167,7 +167,7 @@ small {
   font-weight: 400;
   display: block;
 }
-h4 {
+:is(h4, .eyebrow) {
   font-size: 11px;
   color: var(--muted);
   letter-spacing: 1.4px;
@@ -390,11 +390,11 @@ h2 {
   font-size: 19px;
   margin: 0 0 6px;
 }
-.right h4,
-.dialog h4 {
+.right :is(h4, .eyebrow),
+.dialog :is(h4, .eyebrow) {
   margin-left: 0;
 }
-.right h4:first-child {
+.right :is(h4, .eyebrow):first-child {
   margin-top: 0;
 }
 .result {
@@ -576,7 +576,7 @@ pre {
     padding: 5px;
   }
   aside:first-child .line,
-  aside:first-child h4 {
+  aside:first-child :is(h4, .eyebrow) {
     display: none;
   }
   .search {
@@ -729,4 +729,42 @@ pre {
 }
 .comparison label {
   font-size: 13px;
+}
+
+dialog.dialog {
+  color: inherit;
+  margin: auto;
+}
+dialog::backdrop {
+  background: #000a;
+}
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
+.sr,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}
+.skip:focus {
+  position: fixed;
+  z-index: 30;
+  top: 6px;
+  left: 6px;
+  background: #15191e;
+}
+.boundary {
+  padding: 6px 16px;
+  color: #ffce82;
+  max-height: 90px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.boundary button {
+  display: inline-flex;
 }

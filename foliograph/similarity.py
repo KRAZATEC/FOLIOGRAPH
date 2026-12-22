@@ -102,8 +102,11 @@ def signature(vault, version):
 
 def align(reference, other):
     """Least-squares similarity fit for shared triangle indexing, without reflection."""
-    if reference["indices"] != other["indices"] or len(reference["positions"]) != len(
-        other["positions"]
+    if (
+        not reference
+        or not other
+        or reference["indices"] != other["indices"]
+        or len(reference["positions"]) != len(other["positions"])
     ):
         return None
     x = np.asarray(reference["positions"], float).reshape(-1, 3)

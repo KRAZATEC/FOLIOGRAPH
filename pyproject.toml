@@ -1,6 +1,7 @@
 [project]
 name = "foliograph"
-version = "0.2.0rc2"
+version = "0.2.0rc3"
+license = {file = "LICENSE"}
 requires-python = ">=3.12,<3.15"
 dependencies = ["cryptography>=44", "rfc8785", "pydantic>=2", "fastapi", "uvicorn", "pillow>=11", "python-multipart", "typer", "numpy>=2.2,<3", "c2pa-python==0.39.2"]
 

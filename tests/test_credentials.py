@@ -110,6 +110,16 @@ def test_credential_derivative_and_cli(tmp_path, monkeypatch):
     with Vault() as vault:
         i = vault.capture(source, key=Ed25519PrivateKey.generate())
         runner = CliRunner()
+        preflight = runner.invoke(
+            cli.app,
+            ["c2pa", "preflight", str(certificate), str(private), str(anchors)],
+            input="y\n",
+        )
+        assert preflight.exit_code == 0, preflight.output
+        assert (
+            "leaf_sha256" in preflight.output and "PRIVATE KEY" not in preflight.output
+        )
+        assert len(vault.items()) == 1
         cmd = [
             "c2pa",
             "embed",

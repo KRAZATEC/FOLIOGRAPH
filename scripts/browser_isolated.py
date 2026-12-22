@@ -16,6 +16,18 @@ from foliograph import bundle
 from foliograph.store import Vault
 
 
+def accessibility(page):
+    axe = (
+        Path(__file__).resolve().parents[1]
+        / "frontend/node_modules/axe-core/axe.min.js"
+    )
+    page.evaluate(axe.read_text(encoding="utf8") + "\n;void 0")
+    findings = page.evaluate("""async () => (await axe.run(document, {
+      runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+    })).violations.map(v=>[v.id,v.nodes.slice(0,4).map(n=>n.target)])""")
+    assert not findings, findings
+
+
 def run(root):
     os.environ["FOLIO_HOME"] = str(root)
     os.environ["FOLIO_PORT"] = "18766"
@@ -39,16 +51,27 @@ def run(root):
             if not server.started:
                 raise RuntimeError("Port unavailable")
             with sync_playwright() as pw:
-                browser = pw.chromium.launch(channel="msedge", headless=True)
+                browser = (
+                    pw.webkit.launch(headless=True)
+                    if os.getenv("FOLIO_TEST_WEBKIT") == "1"
+                    else pw.chromium.launch(channel="msedge", headless=True)
+                )
                 page = browser.new_page()
                 page.set_default_timeout(45000)
                 page.goto("http://127.0.0.1:18766")
                 expect(page.get_by_text("Valid signature", exact=True)).to_be_visible()
+                accessibility(page)
                 page.get_by_text("Check C2PA offline", exact=True).click()
                 expect(page.get_by_role("status")).to_contain_text(
                     "No embedded manifest", timeout=35000
                 )
-                page.get_by_role("button", name="Import asset", exact=True).click()
+                page.get_by_role("button", name="Import asset", exact=True).focus()
+                page.keyboard.press("Enter")
+                expect(page.get_by_title("Close")).to_be_focused()
+                accessibility(page)
+                page.keyboard.press("Escape")
+                expect(page.get_by_role("button", name="Import asset")).to_be_focused()
+                page.keyboard.press("Enter")
                 form = page.get_by_role("dialog")
                 file = root / "edited.png"
                 Image.new("RGB", (32, 32), "blue").save(file)
